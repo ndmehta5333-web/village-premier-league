@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VPL 2026 | Admin</title>
+<style>
+:root{--navy:#102b50;--gold:#f5b82e;--bg:#f2f5f9;--ink:#172033}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif}
+header{background:var(--navy);color:white;text-align:center;padding:18px}header h1{margin:0;color:#ffd36a}
+main{max-width:900px;margin:18px auto;padding:0 12px}.card{background:white;border-radius:13px;padding:16px;margin:13px 0;box-shadow:0 3px 14px #102b5010}
+h2{font-size:19px;color:var(--navy);margin:0 0 12px}input,select,button{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;margin:6px 0}
+button{background:var(--gold);border:0;font-weight:bold;cursor:pointer}button.alt{background:#e5edf7}button.red{background:#fee2e2;color:#991b1b}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hidden{display:none!important}.msg{font-size:14px;color:#526176;min-height:18px}.bad{color:#b42318}.good{color:#137547}.item{border:1px solid #e2e8f0;border-radius:9px;padding:11px;margin:8px 0;overflow-wrap:anywhere}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tabs button{font-size:14px;padding:10px}.score{font-size:26px;font-weight:bold;color:var(--navy);text-align:center;padding:8px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.tabs{grid-template-columns:repeat(2,1fr)}}
+</style></head>
+<body>
+<header><h1>🏏 VPL 2026 ADMIN PANEL</h1><p>Village Premier League • Tournament Control</p></header>
+<main>
+<section id="loginCard" class="card">
+<h2>Admin Login</h2><p>अपने अधिकृत Admin खाते से लॉगिन करें।</p>
+<input id="email" type="email" value="nd.mehta5333@gmail.com" autocomplete="username">
+<input id="password" type="password" placeholder="Admin Password" autocomplete="current-password">
+<button id="loginBtn">Login</button><div id="loginMsg" class="msg"></div>
+</section>
+<section id="app" class="hidden">
+<div class="card"><div class="grid"><div><b>Admin Dashboard 👑</b><div id="who" class="msg"></div></div><button id="logout" class="alt">Logout</button></div></div>
+<div class="card"><div class="tabs">
+<button data-tab="teams">Teams</button><button data-tab="players">Players</button><button data-tab="matches">Matches</button><button data-tab="scoring">Live Scoring</button><button data-tab="points">Points Table</button>
+</div></div>
+<section id="teams" class="tab">
+<div class="card"><h2>➕ टीम जोड़ें</h2><input id="tName" placeholder="Team Name *"><div class="grid"><input id="tCaptain" placeholder="Captain Name"><input id="tVillage" placeholder="Village"></div><button id="addTeam">Save Team</button><div id="tMsg" class="msg"></div></div>
+<div class="card"><h2>टीम सूची</h2><div id="teamList">Loading…</div></div></section>
+<section id="players" class="tab hidden">
+<div class="card"><h2>➕ खिलाड़ी जोड़ें</h2><input id="pName" placeholder="Player Name *"><select id="pTeam"><option value="">Team चुनें</option></select><input id="pRole" placeholder="Player Role (Batsman/Bowler/All-rounder)"><input id="pJersey" placeholder="Jersey Number"><button id="addPlayer">Save Player</button><div id="pMsg" class="msg"></div></div>
+<div class="card"><h2>खिलाड़ी सूची</h2><div id="playerList">Loading…</div></div></section>
+<section id="matches" class="tab hidden">
+<div class="card"><h2>➕ नया मैच</h2><input id="mName" placeholder="Match Name *"><div class="grid"><select id="mA"><option value="">Team A</option></select><select id="mB"><option value="">Team B</option></select></div><input id="mVenue" placeholder="Venue"><input id="mDate" type="datetime-local"><button id="addMatch">Create Match</button><div id="mMsg" class="msg"></div></div>
+<div class="card"><h2>मैच सूची</h2><div id="matchList">Loading…</div></div></section>
+<section id="scoring" class="tab hidden">
+<div class="card"><h2>🏏 Live Scoring</h2><select id="scoreMatch"><option value="">मैच चुनें</option></select><div class="grid"><select id="innings"><option value="A">Team A की पारी</option><option value="B">Team B की पारी</option></select><select id="extra"><option value="0">Normal ball</option><option value="1">Wide / No-ball (+1 extra)</option></select></div>
+<div class="score" id="scoreView">0/0 • 0.0 Overs</div>
+<div class="grid"><button data-run="0">0 Run</button><button data-run="1">1 Run</button><button data-run="2">2 Runs</button><button data-run="3">3 Runs</button><button data-run="4">4 Runs</button><button data-run="6">6 Runs</button></div>
+<button id="wicket" class="red">WICKET</button><div id="scoreMsg" class="msg">पहले मैच चुनें। हर बॉल सेव होने पर वेबसाइट का स्कोर अपडेट होगा।</div>
+<select id="winner"><option value="">Tie / No Result</option></select><button id="finishMatch" class="alt">मैच पूरा करें</button>
+</div></section>
+<section id="points" class="tab hidden"><div class="card"><h2>Points Table</h2><div id="pointsList">Loading…</div><p class="msg">मैच पूरा करते समय विजेता चुनने पर पॉइंट्स अपडेट होंगे। टाई/नो रिजल्ट के लिए अभी मैन्युअल जाँच जरूरी है।</p></div></section>
+</section></main>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+import{getFirestore,doc,getDoc,collection,addDoc,onSnapshot,updateDoc,serverTimestamp,getDocs,setDoc}from"https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyDjR9AaF-BwxnVdgq6pqr4ipE_7mKo8GOA",authDomain:"village-premier-league.firebaseapp.com",projectId:"village-premier-league",storageBucket:"village-premier-league.firebasestorage.app",messagingSenderId:"818508295971",appId:"1:818508295971:web:3c992a61fb3bd12b69e696",measurementId:"G-7D4Z4XCRTS"};
+const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+let teams=[],matches=[],selectedMatch=null,stop=[];
+const say=(id,s,ok=false)=>{$(id).textContent=s;$(id).className="msg "+(ok?"good":"bad")};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("loginBtn").onclick=async()=>{try{say("loginMsg","लॉगिन हो रहा है…",true);await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(e){say("loginMsg","Login error: "+e.message)}};
+$("password").onkeydown=e=>{if(e.key==="Enter")$("loginBtn").click()};
+$("logout").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async u=>{ $("loginCard").classList.remove("hidden");$("app").classList.add("hidden");stop.forEach(x=>x());stop=[];if(!u)return;
+try{const a=await getDoc(doc(db,"Users",u.uid));if(!a.exists()||a.data().role!=="admin"){say("loginMsg","इस खाते में role admin नहीं है।");await signOut(auth);return}
+$("loginCard").classList.add("hidden");$("app").classList.remove("hidden");$("who").textContent=u.email||"Admin";start();
+}catch(e){say("loginMsg","Admin verification failed: "+e.message);await signOut(auth)}});
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.add("hidden"));$(b.dataset.tab).classList.remove("hidden")});
+function start(){
+stop.push(onSnapshot(collection(db,"teams"),s=>{teams=s.docs.map(d=>({id:d.id,...d.data()}));$("teamList").innerHTML=teams.map(t=>`<div class="item"><b>${esc(t.teamName)}</b> — ${esc(t.captainName)} / ${esc(t.village)}<br><small>${esc(t.id)}</small></div>`).join("")||"कोई टीम नहीं";const opts='<option value="">Team चुनें</option>'+teams.map(t=>`<option value="${esc(t.id)}">${esc(t.teamName)}</option>`).join("");["pTeam","mA","mB"].forEach(id=>$(id).innerHTML=opts);}));
+stop.push(onSnapshot(collection(db,"players"),s=>{$("playerList").innerHTML=s.docs.map(d=>{let p=d.data();return `<div class="item"><b>${esc(p.playerName||p.name)}</b> — ${esc(p.teamName||p.teamId)}<br>${esc(p.role)} • Jersey ${esc(p.jerseyNumber)}</div>`}).join("")||"कोई खिलाड़ी नहीं"}));
+stop.push(onSnapshot(collection(db,"matches"),s=>{matches=s.docs.map(d=>({id:d.id,...d.data()}));$("matchList").innerHTML=matches.map(m=>`<div class="item"><b>${esc(m.matchName)}</b><br>${esc(m.teamAId)} vs ${esc(m.teamBId)} • ${esc(m.status)}</div>`).join("")||"कोई मैच नहीं";$("scoreMatch").innerHTML='<option value="">मैच चुनें</option>'+matches.map(m=>`<option value="${esc(m.id)}">${esc(m.matchName)}</option>`).join("");$("winner").innerHTML='<option value="">Tie / No Result</option>'+teams.map(t=>`<option value="${esc(t.id)}">${esc(t.teamName)}</option>`).join("")}));
+stop.push(onSnapshot(collection(db,"pointsTable"),s=>{$("pointsList").innerHTML=s.docs.map(d=>{let p=d.data();return `<div class="item">${esc(p.teamName||p.teamId)} — Played ${esc(p.played)} | Won ${esc(p.won)} | Lost ${esc(p.lost)} | Points ${esc(p.points)}</div>`}).join("")||"Points table खाली है"}));
+}
+$("addTeam").onclick=async()=>{let teamName=$("tName").value.trim();if(!teamName)return say("tMsg","Team Name जरूरी है");try{await addDoc(collection(db,"teams"),{teamName,captainName:$("tCaptain").value.trim(),village:$("tVillage").value.trim(),createdAt:serverTimestamp()});$("tName").value=$("tCaptain").value=$("tVillage").value="";say("tMsg","टीम सेव हो गई।",true)}catch(e){say("tMsg",e.message)}};
+$("addPlayer").onclick=async()=>{let playerName=$("pName").value.trim(),teamId=$("pTeam").value,t=teams.find(x=>x.id===teamId);if(!playerName||!t)return say("pMsg","Player Name और Team चुनें");try{await addDoc(collection(db,"players"),{playerName,name:playerName,teamId,teamName:t.teamName,role:$("pRole").value.trim(),jerseyNumber:$("pJersey").value.trim(),createdAt:serverTimestamp()});$("pName").value=$("pRole").value=$("pJersey").value="";say("pMsg","खिलाड़ी सेव हो गया।",true)}catch(e){say("pMsg",e.message)}};
+$("addMatch").onclick=async()=>{let matchName=$("mName").value.trim(),teamAId=$("mA").value,teamBId=$("mB").value;if(!matchName||!teamAId||!teamBId||teamAId===teamBId)return say("mMsg","Match name और दो अलग Teams चुनें");try{await addDoc(collection(db,"matches"),{matchName,teamAId,teamBId,venue:$("mVenue").value.trim(),matchDate:$("mDate").value,isLive:false,status:"Upcoming",teamARuns:0,teamAWickets:0,teamAOvers:"0.0",teamBRuns:0,teamBWickets:0,teamBOvers:"0.0",createdAt:serverTimestamp()});say("mMsg","मैच बन गया।",true);$("mName").value=$("mVenue").value=$("mDate").value=""}catch(e){say("mMsg",e.message)}};
+function current(){return matches.find(m=>m.id===$("scoreMatch").value)}
+function drawScore(){let m=current();if(!m){$("scoreView").textContent="0/0 • 0.0 Overs";return}let a=$("innings").value==="A",r=m[a?"teamARuns":"teamBRuns"]||0,w=m[a?"teamAWickets":"teamBWickets"]||0,o=m[a?"teamAOvers":"teamBOvers"]||"0.0";$("scoreView").textContent=`${r}/${w} • ${o} Overs`}
+$("scoreMatch").onchange=()=>drawScore();
+$("innings").onchange=drawScore;
+async function ball(run,wicket=false){let m=current();if(!m)return say("scoreMsg","पहले मैच चुनें");let a=$("innings").value==="A",rk=a?"teamARuns":"teamBRuns",wk=a?"teamAWickets":"teamBWickets",ok=a?"teamAOvers":"teamBOvers";let extra=Number($("extra").value||0),add=run+extra,balls=Number(String(m[ok]||"0.0").split(".")[0])*6+Number(String(m[ok]||"0.0").split(".")[1]||0);if(!extra)balls++;let overs=Math.floor(balls/6)+"."+(balls%6);let data={[rk]:(m[rk]||0)+add,[wk]:Math.min(10,(m[wk]||0)+(wicket?1:0)),[ok]:overs,isLive:true,status:"Live",lastUpdated:serverTimestamp()};try{await addDoc(collection(db,"matches",m.id,"balls"),{innings:$("innings").value,runs:run,extras:extra,wicket,createdAt:serverTimestamp()});await updateDoc(doc(db,"matches",m.id),data);say("scoreMsg",wicket?"Wicket saved":"Score saved",true)}catch(e){say("scoreMsg","Save error: "+e.message)}}
+document.querySelectorAll("[data-run]").forEach(b=>b.onclick=()=>ball(Number(b.dataset.run)));
+$("wicket").onclick=()=>ball(0,true);
+$("finishMatch").onclick=async()=>{let m=current();if(!m)return say("scoreMsg","पहले मैच चुनें");let winner=$("winner").value;if(winner!==m.teamAId&&winner!==m.teamBId&&winner!=="")return say("scoreMsg","इस मैच की टीमों में से विजेता चुनें");if(m.status==="Completed")return say("scoreMsg","यह मैच पहले ही पूरा हो चुका है।");try{await updateDoc(doc(db,"matches",m.id),{isLive:false,status:"Completed",winnerTeamId:winner||null,completedAt:serverTimestamp()});if(winner){let ref=doc(db,"pointsTable",winner),s=await getDoc(ref),old=s.exists()?s.data():{teamId:winner,teamName:teams.find(t=>t.id===winner)?.teamName||winner,played:0,won:0,lost:0,points:0};await setDoc(ref,{...old,teamId:winner,played:(old.played||0)+1,won:(old.won||0)+1,points:(old.points||0)+2},{merge:true});let loser=winner===m.teamAId?m.teamBId:m.teamAId,lr=doc(db,"pointsTable",loser),ls=await getDoc(lr),lo=ls.exists()?ls.data():{teamId:loser,teamName:teams.find(t=>t.id===loser)?.teamName||loser,played:0,won:0,lost:0,points:0};await setDoc(lr,{...lo,teamId:loser,played:(lo.played||0)+1,lost:(lo.lost||0)+1},{merge:true})}say("scoreMsg","मैच पूरा और परिणाम सेव।",true)}catch(e){say("scoreMsg","Finish error: "+e.message)}};
+</script></body></html>
