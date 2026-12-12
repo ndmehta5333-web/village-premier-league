@@ -1,203 +1,39 @@
-
-<!DOCTYPE html>
-<html lang="hi">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Village Premier League</title>
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VPL 2026 | Village Premier League</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f2f5f9;color:#172033}
-header{background:#102b50;color:white;padding:24px 16px;text-align:center}
-header h1{margin:0;font-size:27px}
-header p{margin:8px 0 0;color:#c9d8ed}
-nav{display:flex;justify-content:center;gap:10px;padding:12px;background:white;flex-wrap:wrap}
-nav a{color:#15365f;text-decoration:none;font-weight:bold;padding:8px}
-main{max-width:900px;margin:20px auto;padding:0 14px}
-.hero{background:linear-gradient(135deg,#12345b,#167b72);color:white;padding:25px;border-radius:15px;text-align:center}
-.hero h2{margin:0 0 10px}
-.section-title{margin:25px 0 12px}
-.card{background:white;border-radius:12px;padding:17px;margin:12px 0;box-shadow:0 3px 12px #0000000d}
-.match-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.status{font-size:12px;background:#e8f7ed;color:#13733a;padding:6px 10px;border-radius:20px}
-.score{display:flex;justify-content:space-around;text-align:center;margin:18px 0}
-.score strong{display:block;font-size:24px;color:#12345b}
-.muted{color:#6b7280;font-size:13px}
-.empty{text-align:center;color:#6b7280;padding:25px}
-footer{text-align:center;padding:25px;color:#6b7280;font-size:13px}
-</style>
-</head>
-<body>
-
-<header>
-<h1>🏏 VILLAGE PREMIER LEAGUE</h1>
-<p>गाँव की क्रिकेट लीग में आपका स्वागत है</p>
-</header>
-
-<nav>
-<a href="#home">होम</a>
-<a href="#matches">मैच</a>
-<a href="#points">पॉइंट्स टेबल</a>
-<a href="#teams">टीमें</a>
-</nav>
-
-<main id="home">
-<section class="hero">
-<h2>VPL 2026</h2>
-<p>अपनी टीम को सपोर्ट करें और लाइव स्कोर देखें।</p>
-<p>🏆 Village Premier League</p>
-</section>
-
-<h2 class="section-title" id="matches">🏏 मैच और लाइव स्कोर</h2>
-<div id="matchesList">
-<div class="card empty">मैच लोड हो रहे हैं...</div>
-</div>
-
-<h2 class="section-title" id="points">🏆 पॉइंट्स टेबल</h2>
-<div id="pointsList">
-<div class="card empty">पॉइंट्स टेबल लोड हो रही है...</div>
-</div>
-
-<h2 class="section-title" id="teams">👥 टीमें</h2>
-<div id="teamsList">
-<div class="card empty">टीमें लोड हो रही हैं...</div>
-</div>
-</main>
-
-<footer>
-© 2026 Village Premier League | Powered by VPL
-</footer>
-
+:root{--green:#123c2d;--gold:#f3c65e;--bg:#f3f6f4;--ink:#18352a}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif}
+header{background:linear-gradient(130deg,#0d2b20,#1e6042);color:white;padding:25px 16px;text-align:center}
+header h1{margin:4px;color:var(--gold);font-size:30px}header p{margin:6px}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;background:#fff;padding:10px;position:sticky;top:0}
+nav a{color:var(--green);font-weight:bold;text-decoration:none;padding:8px}
+main{max-width:980px;margin:18px auto;padding:0 13px}.card{background:#fff;padding:17px;border-radius:14px;margin:13px 0;box-shadow:0 2px 12px #18392a0d}
+h2{margin:0 0 12px;color:var(--green);font-size:20px}.muted{color:#64756b;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.item{border:1px solid #e1e9e3;padding:12px;border-radius:10px;margin:8px 0}
+.score{font-size:22px;font-weight:bold;color:#123c2d}.live{color:#b42318;font-weight:bold}
+table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #e5eae6;text-align:left;font-size:14px}
+footer{text-align:center;padding:25px;color:#66766c;font-size:12px}
+</style></head><body>
+<header><div>VILLAGE PREMIER LEAGUE</div><h1>🏏 VPL 2026</h1><p>Cricket • Community • Champions</p></header>
+<nav><a href="#matches">Matches</a><a href="#points">Points Table</a><a href="#teams">Teams</a><a href="#players">Players</a></nav>
+<main>
+<section class="card"><h2>🏆 Tournament Updates</h2><p class="muted">मैच, लाइव स्कोर और टीम की जानकारी यहाँ अपने-आप अपडेट होगी।</p><div id="summary" class="grid"></div></section>
+<section id="matches" class="card"><h2>🔴 Live & Upcoming Matches</h2><div id="matchList">डेटा लोड हो रहा है…</div></section>
+<section id="points" class="card"><h2>📊 Points Table</h2><div id="pointsList">डेटा लोड हो रहा है…</div></section>
+<section id="teams" class="card"><h2>🛡️ Teams</h2><div id="teamList" class="grid">डेटा लोड हो रहा है…</div></section>
+<section id="players" class="card"><h2>🏏 Players</h2><div id="playerList" class="grid">डेटा लोड हो रहा है…</div></section>
+</main><footer>VPL 2026 • Village Premier League</footer>
 <script type="module">
-import { initializeApp } from
-"https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
-
-import { getFirestore, collection, onSnapshot }
-from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyDjR9AaF-BwxnVdgq6pqr4ipE_7mKo8GOA",
-  authDomain: "village-premier-league.firebaseapp.com",
-  projectId: "village-premier-league",
-  storageBucket: "village-premier-league.firebasestorage.app",
-  messagingSenderId: "818508295971",
-  appId: "1:818508295971:web:3c992a61fb3bd12b69e696",
-  measurementId: "G-7D4Z4XCRTS"
-};
-
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-
-function showError(id,message){
-  document.getElementById(id).textContent = message;
-}
-
-function safe(value){
-  return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",
-    '"':"&quot;","'":"&#39;"
-  }[c]));
-}
-
-// MATCHES
-onSnapshot(collection(db,"matches"),snapshot=>{
-  const area=document.getElementById("matchesList");
-
-  if(snapshot.empty){
-    showError("matchesList","अभी कोई मैच उपलब्ध नहीं है।");
-    return;
-  }
-
-  area.innerHTML="";
-
-  snapshot.forEach(doc=>{
-    const m=doc.data();
-    const live=m.isLive===true;
-    const name=safe(m.matchName || "Cricket Match");
-    const teamA=safe(m.teamAId || "Team A");
-    const teamB=safe(m.teamBId || "Team B");
-
-    area.innerHTML+=`
-      <div class="card">
-        <div class="match-top">
-          <strong>${name}</strong>
-          <span class="status">${live?"🔴 LIVE":safe(m.status||"UPCOMING")}</span>
-        </div>
-        <div class="score">
-          <div>
-            <strong>${Number(m.teamARuns)||0}/${Number(m.teamAWickets)||0}</strong>
-            <span>${teamA}</span>
-            <div class="muted">Overs: ${safe(m.teamAOvers||"0.0")}</div>
-          </div>
-          <div>
-            <strong>${Number(m.teamBRuns)||0}/${Number(m.teamBWickets)||0}</strong>
-            <span>${teamB}</span>
-            <div class="muted">Overs: ${safe(m.teamBOvers||"0.0")}</div>
-          </div>
-        </div>
-        <div class="muted">${safe(m.venue||"")} ${safe(m.matchDate||"")}</div>
-      </div>`;
-  });
-},error=>{
-  console.error(error);
-  showError("matchesList","मैच लोड नहीं हुए। Firebase Rules जाँचें।");
-});
-
-// POINTS TABLE
-onSnapshot(collection(db,"pointsTable"),snapshot=>{
-  const area=document.getElementById("pointsList");
-
-  if(snapshot.empty){
-    showError("pointsList","अभी पॉइंट्स टेबल उपलब्ध नहीं है।");
-    return;
-  }
-
-  area.innerHTML="";
-
-  snapshot.forEach(doc=>{
-    const p=doc.data();
-
-    area.innerHTML+=`
-      <div class="card">
-        <strong>${safe(p.teamId||"Team")}</strong>
-        <p>मैच: ${Number(p.played)||0} |
-        जीत: ${Number(p.won)||0} |
-        हार: ${Number(p.lost)||0}</p>
-        <strong>अंक: ${Number(p.points)||0}</strong>
-      </div>`;
-  });
-},error=>{
-  console.error(error);
-  showError("pointsList","पॉइंट्स टेबल लोड नहीं हुई।");
-});
-
-// TEAMS
-onSnapshot(collection(db,"teams"),snapshot=>{
-  const area=document.getElementById("teamsList");
-
-  if(snapshot.empty){
-    showError("teamsList","अभी कोई टीम रजिस्टर नहीं है।");
-    return;
-  }
-
-  area.innerHTML="";
-
-  snapshot.forEach(doc=>{
-    const t=doc.data();
-
-    area.innerHTML+=`
-      <div class="card">
-        <strong>🏏 ${safe(t.teamName||"Team")}</strong>
-        <p class="muted">
-          कप्तान: ${safe(t.captainName||"—")} |
-          गाँव: ${safe(t.village||"—")}
-        </p>
-      </div>`;
-  });
-},error=>{
-  console.error(error);
-  showError("teamsList","टीमों की जानकारी लोड नहीं हुई।");
-});
-</script>
-</body>
-</html>
+import{initializeApp}from"https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+import{getFirestore,collection,onSnapshot}from"https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyDjR9AaF-BwxnVdgq6pqr4ipE_7mKo8GOA",authDomain:"village-premier-league.firebaseapp.com",projectId:"village-premier-league",storageBucket:"village-premier-league.firebasestorage.app",messagingSenderId:"818508295971",appId:"1:818508295971:web:3c992a61fb3bd12b69e696",measurementId:"G-7D4Z4XCRTS"};
+const db=getFirestore(initializeApp(cfg)),$=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let teams=[];
+onSnapshot(collection(db,"teams"),s=>{teams=s.docs.map(d=>({id:d.id,...d.data()}));$("teamList").innerHTML=teams.map(t=>`<div class="item"><b>${esc(t.teamName)}</b><p class="muted">Captain: ${esc(t.captainName||"-")} • ${esc(t.village||"-")}</p></div>`).join("")||"अभी टीमें उपलब्ध नहीं हैं।";$("summary").innerHTML=`<div class="item"><b>${teams.length}</b><br><span class="muted">Registered Teams</span></div>`});
+onSnapshot(collection(db,"players"),s=>{$("playerList").innerHTML=s.docs.map(d=>{let p=d.data();return `<div class="item"><b>${esc(p.playerName||p.name||"Player")}</b><p class="muted">${esc(p.teamName||"")} • ${esc(p.role||"")}</p></div>`}).join("")||"अभी खिलाड़ी उपलब्ध नहीं हैं।"});
+onSnapshot(collection(db,"matches"),s=>{let ms=s.docs.map(d=>({id:d.id,...d.data()}));$("matchList").innerHTML=ms.map(m=>{let a=teams.find(t=>t.id===m.teamAId)?.teamName||m.teamAName||m.teamAId||"Team A",b=teams.find(t=>t.id===m.teamBId)?.teamName||m.teamBName||m.teamBId||"Team B";return `<div class="item"><div class="${m.isLive?'live':''}">${m.isLive?'● LIVE':esc(m.status||'Upcoming')}</div><b>${esc(m.matchName||'Match')}</b><p>${esc(a)} vs ${esc(b)}</p><div class="score">${esc(m.teamARuns??0)}/${esc(m.teamAWickets??0)} (${esc(m.teamAOvers??'0.0')}) &nbsp; | &nbsp; ${esc(m.teamBRuns??0)}/${esc(m.teamBWickets??0)} (${esc(m.teamBOvers??'0.0')})</div><p class="muted">${esc(m.venue||'')} ${esc(m.matchDate||'')}</p></div>`}).join("")||"अभी कोई मैच शेड्यूल नहीं है।"});
+onSnapshot(collection(db,"pointsTable"),s=>{let rows=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.points||0)-(a.points||0)||(b.won||0)-(a.won||0));$("pointsList").innerHTML=rows.length?`<table><thead><tr><th>Team</th><th>P</th><th>W</th><th>L</th><th>Pts</th></tr></thead><tbody>${rows.map(p=>`<tr><td>${esc(p.teamName||teams.find(t=>t.id===p.teamId)?.teamName||p.teamId)}</td><td>${esc(p.played||0)}</td><td>${esc(p.won||0)}</td><td>${esc(p.lost||0)}</td><td><b>${esc(p.points||0)}</b></td></tr>`).join("")}</tbody></table>`:"अभी Points Table उपलब्ध नहीं है।"});
+</script></body></html>
