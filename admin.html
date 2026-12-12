@@ -49,7 +49,7 @@ button{background:var(--gold);border:0;font-weight:bold;cursor:pointer}button.al
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
-import{getFirestore,doc,getDoc,collection,addDoc,onSnapshot,updateDoc,serverTimestamp,getDocs,setDoc}from"https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+import{getFirestore,doc,getDoc,collection,addDoc,onSnapshot,updateDoc,serverTimestamp,getDocs,setDoc,deleteDoc,writeBatch}from"https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyDjR9AaF-BwxnVdgq6pqr4ipE_7mKo8GOA",authDomain:"village-premier-league.firebaseapp.com",projectId:"village-premier-league",storageBucket:"village-premier-league.firebasestorage.app",messagingSenderId:"818508295971",appId:"1:818508295971:web:3c992a61fb3bd12b69e696",measurementId:"G-7D4Z4XCRTS"};
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 let teams=[],matches=[],selectedMatch=null,stop=[];
@@ -63,11 +63,34 @@ try{const a=await getDoc(doc(db,"Users",u.uid));if(!a.exists()||a.data().role!==
 $("loginCard").classList.add("hidden");$("app").classList.remove("hidden");$("who").textContent=u.email||"Admin";start();
 }catch(e){say("loginMsg","Admin verification failed: "+e.message);await signOut(auth)}});
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.add("hidden"));$(b.dataset.tab).classList.remove("hidden")});
+async function removeDoc(path,label){
+  if(!confirm(`क्या आप ${label} को हमेशा के लिए हटाना चाहते हैं?`)) return;
+  try{await deleteDoc(doc(db,...path.split("/")));alert(`${label} हटा दिया गया।`)}
+  catch(e){alert(`Delete error: ${e.message}`)}
+}
+async function removeMatch(matchId){
+  if(!confirm("यह मैच और इसकी सभी ball entries हमेशा के लिए हटेंगी। जारी रखें?")) return;
+  try{
+    const snap=await getDocs(collection(db,"matches",matchId,"balls"));
+    let batch=writeBatch(db),count=0;
+    for(const d of snap.docs){batch.delete(d.ref);count++;if(count===450){await batch.commit();batch=writeBatch(db);count=0}}
+    if(count) await batch.commit();
+    await deleteDoc(doc(db,"matches",matchId));
+    alert("मैच और उसकी ball entries हटा दी गईं।");
+  }catch(e){alert("Delete error: "+e.message)}
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.deleteTeam) removeDoc("teams/"+b.dataset.deleteTeam,"टीम");
+  if(b.dataset.deletePlayer) removeDoc("players/"+b.dataset.deletePlayer,"खिलाड़ी");
+  if(b.dataset.deleteMatch) removeMatch(b.dataset.deleteMatch);
+  if(b.dataset.deletePoints) removeDoc("pointsTable/"+b.dataset.deletePoints,"Points Table row");
+});
 function start(){
-stop.push(onSnapshot(collection(db,"teams"),s=>{teams=s.docs.map(d=>({id:d.id,...d.data()}));$("teamList").innerHTML=teams.map(t=>`<div class="item"><b>${esc(t.teamName)}</b> — ${esc(t.captainName)} / ${esc(t.village)}<br><small>${esc(t.id)}</small></div>`).join("")||"कोई टीम नहीं";const opts='<option value="">Team चुनें</option>'+teams.map(t=>`<option value="${esc(t.id)}">${esc(t.teamName)}</option>`).join("");["pTeam","mA","mB"].forEach(id=>$(id).innerHTML=opts);}));
-stop.push(onSnapshot(collection(db,"players"),s=>{$("playerList").innerHTML=s.docs.map(d=>{let p=d.data();return `<div class="item"><b>${esc(p.playerName||p.name)}</b> — ${esc(p.teamName||p.teamId)}<br>${esc(p.role)} • Jersey ${esc(p.jerseyNumber)}</div>`}).join("")||"कोई खिलाड़ी नहीं"}));
-stop.push(onSnapshot(collection(db,"matches"),s=>{matches=s.docs.map(d=>({id:d.id,...d.data()}));$("matchList").innerHTML=matches.map(m=>`<div class="item"><b>${esc(m.matchName)}</b><br>${esc(m.teamAId)} vs ${esc(m.teamBId)} • ${esc(m.status)}</div>`).join("")||"कोई मैच नहीं";$("scoreMatch").innerHTML='<option value="">मैच चुनें</option>'+matches.map(m=>`<option value="${esc(m.id)}">${esc(m.matchName)}</option>`).join("");$("winner").innerHTML='<option value="">Tie / No Result</option>'+teams.map(t=>`<option value="${esc(t.id)}">${esc(t.teamName)}</option>`).join("")}));
-stop.push(onSnapshot(collection(db,"pointsTable"),s=>{$("pointsList").innerHTML=s.docs.map(d=>{let p=d.data();return `<div class="item">${esc(p.teamName||p.teamId)} — Played ${esc(p.played)} | Won ${esc(p.won)} | Lost ${esc(p.lost)} | Points ${esc(p.points)}</div>`}).join("")||"Points table खाली है"}));
+stop.push(onSnapshot(collection(db,"teams"),s=>{teams=s.docs.map(d=>({id:d.id,...d.data()}));$("teamList").innerHTML=teams.map(t=>`<div class="item"><b>${esc(t.teamName)}</b> — ${esc(t.captainName)} / ${esc(t.village)}<br><small>${esc(t.id)}</small><button class="red" data-delete-team="${esc(t.id)}">Delete Team</button></div>`).join("")||"कोई टीम नहीं";const opts='<option value="">Team चुनें</option>'+teams.map(t=>`<option value="${esc(t.id)}">${esc(t.teamName)}</option>`).join("");["pTeam","mA","mB"].forEach(id=>$(id).innerHTML=opts);}));
+stop.push(onSnapshot(collection(db,"players"),s=>{$("playerList").innerHTML=s.docs.map(d=>{let p=d.data();return `<div class="item"><b>${esc(p.playerName||p.name)}</b> — ${esc(p.teamName||p.teamId)}<br>${esc(p.role)} • Jersey ${esc(p.jerseyNumber)}<button class="red" data-delete-player="${esc(d.id)}">Delete Player</button></div>`}).join("")||"कोई खिलाड़ी नहीं"}));
+stop.push(onSnapshot(collection(db,"matches"),s=>{matches=s.docs.map(d=>({id:d.id,...d.data()}));$("matchList").innerHTML=matches.map(m=>`<div class="item"><b>${esc(m.matchName)}</b><br>${esc(m.teamAId)} vs ${esc(m.teamBId)} • ${esc(m.status)}<button class="red" data-delete-match="${esc(m.id)}">Delete Match</button></div>`).join("")||"कोई मैच नहीं";$("scoreMatch").innerHTML='<option value="">मैच चुनें</option>'+matches.map(m=>`<option value="${esc(m.id)}">${esc(m.matchName)}</option>`).join("");$("winner").innerHTML='<option value="">Tie / No Result</option>'+teams.map(t=>`<option value="${esc(t.id)}">${esc(t.teamName)}</option>`).join("")}));
+stop.push(onSnapshot(collection(db,"pointsTable"),s=>{$("pointsList").innerHTML=s.docs.map(d=>{let p=d.data();return `<div class="item">${esc(p.teamName||p.teamId)} — Played ${esc(p.played)} | Won ${esc(p.won)} | Lost ${esc(p.lost)} | Points ${esc(p.points)}<button class="red" data-delete-points="${esc(d.id)}">Delete Points Row</button></div>`}).join("")||"Points table खाली है"}));
 }
 $("addTeam").onclick=async()=>{let teamName=$("tName").value.trim();if(!teamName)return say("tMsg","Team Name जरूरी है");try{await addDoc(collection(db,"teams"),{teamName,captainName:$("tCaptain").value.trim(),village:$("tVillage").value.trim(),createdAt:serverTimestamp()});$("tName").value=$("tCaptain").value=$("tVillage").value="";say("tMsg","टीम सेव हो गई।",true)}catch(e){say("tMsg",e.message)}};
 $("addPlayer").onclick=async()=>{let playerName=$("pName").value.trim(),teamId=$("pTeam").value,t=teams.find(x=>x.id===teamId);if(!playerName||!t)return say("pMsg","Player Name और Team चुनें");try{await addDoc(collection(db,"players"),{playerName,name:playerName,teamId,teamName:t.teamName,role:$("pRole").value.trim(),jerseyNumber:$("pJersey").value.trim(),createdAt:serverTimestamp()});$("pName").value=$("pRole").value=$("pJersey").value="";say("pMsg","खिलाड़ी सेव हो गया।",true)}catch(e){say("pMsg",e.message)}};
